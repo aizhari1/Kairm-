@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Play } from "lucide-react";
 import type { Section, WorldConfig } from "@/types/content";
 import { defaultWorld } from "@/types/content";
 import type { Locale } from "@/lib/i18n/config";
@@ -7,7 +7,6 @@ import { t } from "@/lib/i18n/ui";
 import { asObject, field, s, type Row } from "@/lib/data";
 import { mediaUrl } from "@/lib/media";
 import { parseVideo } from "@/lib/site";
-import { Play } from "lucide-react";
 import { World } from "@/components/world/world";
 import { Img } from "@/components/ui/media";
 import { Counter, Reveal } from "./motion";
@@ -22,8 +21,19 @@ import { toServiceItems } from "./items";
 export type SectionData = { services: Row[]; projects: Row[]; testimonials: Row[] };
 
 const POSE: Partial<Record<Section["section_type"], string>> = {
-  hero: "hero", services_grid: "services", projects_grid: "projects", statistics: "stats", process_timeline: "process", cta: "cta",
-  text_image: "page", custom_content: "page", testimonials: "projects", faq: "page", logo_wall: "page", video_showcase: "page", reels: "projects",
+  hero: "hero",
+  services_grid: "services",
+  projects_grid: "projects",
+  statistics: "stats",
+  process_timeline: "process",
+  cta: "cta",
+  text_image: "page",
+  custom_content: "page",
+  testimonials: "projects",
+  faq: "page",
+  logo_wall: "page",
+  video_showcase: "page",
+  reels: "projects",
 };
 
 function worldOf(section: Section): WorldConfig {
@@ -35,18 +45,29 @@ function Shell({ section, children, id }: { section: Section; children: React.Re
   const vis = asObject(st.visibility);
   const bg = asObject(st.background);
   const hide = vis.desktop === false ? "md:hidden" : vis.mobile === false ? "max-md:hidden" : "";
-  const kind = s(bg.kind), val = s(bg.value);
+  const kind = s(bg.kind);
+  const val = s(bg.value);
   const style: React.CSSProperties = {};
   if (kind === "solid" && /^#[0-9a-f]{6}$/i.test(val)) style.background = val;
   if (kind === "gradient" && /^#[0-9a-f]{6}$/i.test(val)) style.background = `linear-gradient(180deg, ${val}, var(--color-bg))`;
   const world = worldOf(section);
   return (
-    <section id={id} data-section={section.section_type} data-orb={POSE[section.section_type]} style={style} className={`relative isolate overflow-hidden py-24 md:py-36 ${hide}`}>
-      {kind === "image" && val && <div className="absolute inset-0 -z-20"><Img src={val} alt="" sizes="100vw" className="object-cover opacity-35" /><div className="absolute inset-0 bg-gradient-to-b from-bg/80 via-bg/50 to-bg" /></div>}
+    <section
+      id={id}
+      data-section={section.section_type}
+      data-orb={POSE[section.section_type]}
+      style={style}
+      className={`relative isolate overflow-hidden py-24 md:py-36 ${hide}`}
+    >
+      {kind === "image" && val && (
+        <div className="absolute inset-0 -z-20">
+          <Img src={val} alt="" sizes="100vw" className="object-cover opacity-35" />
+          <div className="absolute inset-0 bg-gradient-to-b from-bg/80 via-bg/50 to-bg" />
+        </div>
+      )}
       {kind === "video" && val && <BgVideo src={val} />}
       <World config={world} />
-      <div className="relative z-10 mx-auto max-w-6xl px-5">{children}</div>
-      <Reveal />
+      <Reveal className="relative z-10 mx-auto max-w-6xl px-5">{children}</Reveal>
     </section>
   );
 }
@@ -55,7 +76,11 @@ function layoutOf(section: Section) {
   return s(asObject(section.settings).layout) || "default";
 }
 
-const mediaOf = (v: unknown) => { const o = asObject(v); return { url: s(o.url), alt: o.alt }; };
+const mediaOf = (v: unknown) => {
+  const o = asObject(v);
+  return { url: s(o.url), alt: o.alt };
+};
+
 const frame = "relative overflow-hidden rounded-[40px] border border-black/8 bg-card";
 
 export function RenderSection({ section, locale, data }: { section: Section; locale: Locale; data: SectionData }) {
@@ -67,7 +92,8 @@ export function RenderSection({ section, locale, data }: { section: Section; loc
 
   switch (section.section_type) {
     case "hero": {
-      const media = mediaOf(c.media), video = s(c.video_url);
+      const media = mediaOf(c.media);
+      const video = s(c.video_url);
       const hasMedia = Boolean(media.url || video);
       return (
         <Shell section={section}>
@@ -76,16 +102,22 @@ export function RenderSection({ section, locale, data }: { section: Section; loc
               <Heading content={c} locale={locale} level={1} centered={centered} />
               {data.services.length > 0 && (
                 <ul data-reveal className={`mt-8 flex flex-wrap gap-2 ${centered ? "justify-center" : ""}`}>
-                  {data.services.slice(0, 6).map((sv) => <li key={sv.id} className="chip">{field(sv, "title", locale)}</li>)}
+                  {data.services.slice(0, 6).map((sv) => (
+                    <li key={sv.id} className="chip">{field(sv, "title", locale)}</li>
+                  ))}
                 </ul>
               )}
-              <div className={centered ? "flex justify-center" : ""}><Buttons items={c.buttons} locale={locale} /></div>
+              <div className={centered ? "flex justify-center" : ""}>
+                <Buttons items={c.buttons} locale={locale} />
+              </div>
             </div>
             {hasMedia && (
               <div data-reveal className={`${frame} aspect-[4/5]`}>
-                {video && !/^https?:\/\/(www\.)?(youtu|vimeo)/i.test(video)
-                  ? <video src={mediaUrl(video)} autoPlay muted loop playsInline className="size-full object-cover" />
-                  : <Img src={media.url} alt={L(media.alt, locale)} priority sizes="(min-width: 1024px) 40vw, 100vw" className="object-cover" />}
+                {video && !/^https?:\/\/(www\.)?(youtu|vimeo)/i.test(video) ? (
+                  <video src={mediaUrl(video)} autoPlay muted loop playsInline className="size-full object-cover" />
+                ) : (
+                  <Img src={media.url} alt={L(media.alt, locale)} priority sizes="(min-width: 1024px) 40vw, 100vw" className="object-cover" />
+                )}
               </div>
             )}
           </div>
@@ -100,7 +132,9 @@ export function RenderSection({ section, locale, data }: { section: Section; loc
           <div className={`grid items-center gap-12 ${img.url && !centered ? "lg:grid-cols-2" : ""}`}>
             <div className={`${layout === "reverse" ? "lg:order-2" : ""} ${centered ? "text-center" : ""}`}>
               <Heading content={c} locale={locale} centered={centered} />
-              <div className={centered ? "flex justify-center" : ""}><Buttons items={c.buttons} locale={locale} /></div>
+              <div className={centered ? "flex justify-center" : ""}>
+                <Buttons items={c.buttons} locale={locale} />
+              </div>
             </div>
             {img.url && (
               <div data-reveal className={`${frame} aspect-[4/3] ${layout === "reverse" ? "lg:order-1" : ""}`}>
@@ -122,16 +156,20 @@ export function RenderSection({ section, locale, data }: { section: Section; loc
       return (
         <Shell section={section} id="work">
           <Heading content={c} locale={locale} centered={centered} />
-          <ProjectCards list={lim(c.limit, c.only_featured ? data.projects.filter((p) => p.is_featured) : data.projects)} locale={locale} />
+          <ProjectCards
+            list={lim(c.limit, c.only_featured ? data.projects.filter((p) => p.is_featured) : data.projects)}
+            locale={locale}
+          />
         </Shell>
       );
     case "video_showcase": {
       const poster = mediaOf(c.poster);
+      const src = s(c.video_url);
       return (
         <Shell section={section}>
           <Heading content={c} locale={locale} centered={centered} />
           <div data-reveal className={`${frame} mt-8 aspect-video`}>
-            <VideoPlayer src={s(c.video_url)} poster={poster.url} title={L(c.heading, locale)} />
+            <VideoPlayer src={src} poster={poster.url} title={L(c.heading, locale) || "Video"} label={ui.play} />
           </div>
         </Shell>
       );
@@ -144,7 +182,9 @@ export function RenderSection({ section, locale, data }: { section: Section; loc
           <dl className="tiles mt-10">
             {items.map((it, i) => (
               <div key={i} data-reveal className={`tile k${i % 4}`}>
-                <dd><Counter value={s(asObject(it).value)} /></dd>
+                <dd>
+                  <Counter value={s(asObject(it).value)} />
+                </dd>
                 <dt className="text-[15px] text-ink/80">{L(asObject(it).label, locale)}</dt>
               </div>
             ))}
@@ -159,10 +199,19 @@ export function RenderSection({ section, locale, data }: { section: Section; loc
           <Heading content={c} locale={locale} centered={centered} />
           <ul className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {list.map((x, i) => (
-              <li key={x.id} data-reveal style={{ marginTop: i % 3 === 1 ? "1.5rem" : 0 }} className="rounded-[32px] border border-black/8 bg-card p-7">
+              <li
+                key={x.id}
+                data-reveal
+                style={{ marginTop: i % 3 === 1 ? "1.5rem" : 0 }}
+                className="rounded-[32px] border border-black/8 bg-card p-7"
+              >
                 <p className="text-[17px] leading-relaxed">&ldquo;{field(x, "quote", locale)}&rdquo;</p>
                 <div className="mt-6 flex items-center gap-3">
-                  {s(x.avatar_url) && <span className="relative size-11 overflow-hidden rounded-full"><Img src={s(x.avatar_url)} alt="" sizes="44px" className="object-cover" /></span>}
+                  {s(x.avatar_url) && (
+                    <span className="relative size-11 overflow-hidden rounded-full">
+                      <Img src={s(x.avatar_url)} alt="" sizes="44px" className="object-cover" />
+                    </span>
+                  )}
                   <div>
                     <p className="font-semibold">{field(x, "author_name", locale)}</p>
                     <p className="text-sm text-muted">{field(x, "author_title", locale)}</p>
@@ -182,7 +231,15 @@ export function RenderSection({ section, locale, data }: { section: Section; loc
           <div className="mx-auto mt-8 max-w-3xl space-y-3">
             {items.map((it, i) => (
               <details key={i} data-reveal className="group rounded-[28px] border border-black/8 bg-card p-6">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-lg font-medium">{L(asObject(it).q, locale)}<span className="grid size-9 shrink-0 place-items-center rounded-full bg-brand/40 text-ink transition duration-500 group-open:rotate-45 group-open:rounded-xl" aria-hidden>+</span></summary>
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-lg font-medium">
+                  {L(asObject(it).q, locale)}
+                  <span
+                    className="grid size-9 shrink-0 place-items-center rounded-full bg-brand/40 text-ink transition duration-500 group-open:rotate-45 group-open:rounded-xl"
+                    aria-hidden
+                  >
+                    +
+                  </span>
+                </summary>
                 <p className="mt-4 text-muted">{L(asObject(it).a, locale)}</p>
               </details>
             ))}
@@ -196,7 +253,11 @@ export function RenderSection({ section, locale, data }: { section: Section; loc
         <Shell section={section}>
           <Heading content={c} locale={locale} centered />
           <ul className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
-            {logos.map((l, i) => <li key={i} data-reveal className="relative h-24 rounded-[28px] border border-black/8 bg-card opacity-70 transition hover:opacity-100"><Img src={l.url} alt={L(l.alt, locale)} sizes="200px" className="object-contain p-5" /></li>)}
+            {logos.map((l, i) => (
+              <li key={i} data-reveal className="relative h-24 rounded-[28px] border border-black/8 bg-card opacity-70 transition hover:opacity-100">
+                <Img src={l.url} alt={L(l.alt, locale)} sizes="200px" className="object-contain p-5" />
+              </li>
+            ))}
           </ul>
         </Shell>
       );
@@ -226,17 +287,24 @@ export function RenderSection({ section, locale, data }: { section: Section; loc
           <div className="flex min-h-[70svh] items-center">
             <div data-reveal className="box glass w-full">
               <Heading content={c} locale={locale} centered />
-              <div className="flex justify-center"><Buttons items={c.buttons} locale={locale} /></div>
+              <div className="flex justify-center">
+                <Buttons items={c.buttons} locale={locale} />
+              </div>
             </div>
           </div>
         </Shell>
       );
+    }
     case "reels": {
       const items = Array.isArray(c.items) ? c.items : [];
       return (
         <Shell section={section}>
           <Heading content={c} locale={locale} centered={centered} />
-          <Reels items={items} locale={locale} />
+          {items.length > 0 && (
+            <div data-reveal className="mt-12">
+              <Reels items={items as never} play={ui.play} close={ui.close} />
+            </div>
+          )}
         </Shell>
       );
     }
@@ -248,27 +316,36 @@ export function RenderSection({ section, locale, data }: { section: Section; loc
 export function ProjectCards({ list, locale }: { list: Row[]; locale: Locale }) {
   const ui = t(locale);
   return (
-    <>
-      <ul className="m-car scroll">
-        {list.map((p, i) => (
-          <li key={p.id} data-reveal>
-            <Link href={`/${locale}/portfolio/${s(p.slug)}`} className="pc">
-              <div className="art">
-                {s(p.cover_image)
-                  ? <Img src={s(p.cover_image)} alt={field(p, "title", locale)} sizes="(min-width: 768px) 33vw, 82vw" className="object-cover" />
-                  : <div className="fill" style={{ filter: `hue-rotate(${i * 28}deg)` }} />}
-                {parseVideo(s(p.video_url))?.kind === "file" && <HoverVideo src={s(p.video_url)} />}
-                {s(p.video_url) && <span className="glass absolute bottom-3.5 end-3.5 grid size-9 place-items-center rounded-full" aria-hidden><Play className="size-3.5 fill-current" /></span>}
-                {s(p.category) && <span className="tag glass">{s(p.category)}</span>}
+    <ul className="m-car scroll">
+      {list.map((p, i) => (
+        <li key={p.id} data-reveal>
+          <Link href={`/${locale}/portfolio/${s(p.slug)}`} className="pc">
+            <div className="art">
+              {s(p.cover_image) ? (
+                <Img src={s(p.cover_image)} alt={field(p, "title", locale)} sizes="(min-width: 768px) 33vw, 82vw" className="object-cover" />
+              ) : (
+                <div className="fill" style={{ filter: `hue-rotate(${i * 28}deg)` }} />
+              )}
+              {parseVideo(s(p.video_url))?.kind === "file" && <HoverVideo src={s(p.video_url)} />}
+              {s(p.video_url) && (
+                <span className="glass absolute bottom-3.5 end-3.5 grid size-9 place-items-center rounded-full" aria-hidden>
+                  <Play className="size-3.5 fill-current" />
+                </span>
+              )}
+              {s(p.category) && <span className="tag glass">{s(p.category)}</span>}
+            </div>
+            <div className="cap">
+              <div>
+                <small>{String(i + 1).padStart(2, "0")}</small>
+                <h3>{field(p, "title", locale)}</h3>
               </div>
-              <div className="cap">
-                <div><small>{String(i + 1).padStart(2, "0")}</small><h3>{field(p, "title", locale)}</h3></div>
-                <span className="fab" aria-label={ui.viewProject}><ArrowUpRight className="size-5" aria-hidden /></span>
-              </div>
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </>
+              <span className="fab" aria-label={ui.viewProject}>
+                <ArrowUpRight className="size-5" aria-hidden />
+              </span>
+            </div>
+          </Link>
+        </li>
+      ))}
+    </ul>
   );
 }
