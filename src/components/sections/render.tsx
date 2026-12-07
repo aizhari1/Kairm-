@@ -52,13 +52,7 @@ function Shell({ section, children, id }: { section: Section; children: React.Re
   if (kind === "gradient" && /^#[0-9a-f]{6}$/i.test(val)) style.background = `linear-gradient(180deg, ${val}, var(--color-bg))`;
   const world = worldOf(section);
   return (
-    <section
-      id={id}
-      data-section={section.section_type}
-      data-orb={POSE[section.section_type]}
-      style={style}
-      className={`relative isolate overflow-hidden py-24 md:py-36 ${hide}`}
-    >
+    <section id={id} data-section={section.section_type} data-orb={POSE[section.section_type]} style={style} className={`relative isolate overflow-hidden py-24 md:py-36 ${hide}`}>
       {kind === "image" && val && (
         <div className="absolute inset-0 -z-20">
           <Img src={val} alt="" sizes="100vw" className="object-cover opacity-35" />
@@ -199,12 +193,7 @@ export function RenderSection({ section, locale, data }: { section: Section; loc
           <Heading content={c} locale={locale} centered={centered} />
           <ul className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {list.map((x, i) => (
-              <li
-                key={x.id}
-                data-reveal
-                style={{ marginTop: i % 3 === 1 ? "1.5rem" : 0 }}
-                className="rounded-[32px] border border-black/8 bg-card p-7"
-              >
+              <li key={x.id} data-reveal style={{ marginTop: i % 3 === 1 ? "1.5rem" : 0 }} className="rounded-[32px] border border-black/8 bg-card p-7">
                 <p className="text-[17px] leading-relaxed">&ldquo;{field(x, "quote", locale)}&rdquo;</p>
                 <div className="mt-6 flex items-center gap-3">
                   {s(x.avatar_url) && (
@@ -233,10 +222,7 @@ export function RenderSection({ section, locale, data }: { section: Section; loc
               <details key={i} data-reveal className="group rounded-[28px] border border-black/8 bg-card p-6">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-lg font-medium">
                   {L(asObject(it).q, locale)}
-                  <span
-                    className="grid size-9 shrink-0 place-items-center rounded-full bg-brand/40 text-ink transition duration-500 group-open:rotate-45 group-open:rounded-xl"
-                    aria-hidden
-                  >
+                  <span className="grid size-9 shrink-0 place-items-center rounded-full bg-brand/40 text-ink transition duration-500 group-open:rotate-45 group-open:rounded-xl" aria-hidden>
                     +
                   </span>
                 </summary>
@@ -294,7 +280,6 @@ export function RenderSection({ section, locale, data }: { section: Section; loc
           </div>
         </Shell>
       );
-    }
     case "reels": {
       const items = Array.isArray(c.items) ? c.items : [];
       return (
